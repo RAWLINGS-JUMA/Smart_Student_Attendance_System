@@ -1,0 +1,82 @@
+﻿{% extends "base.html" %}
+{% block title %}Course Details{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ course.code }} - {{ course.title }}</h1>
+    <p>{{ course.department.name }}</p>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'academics:course_edit' course.pk %}" class="btn btn-outline-primary">Edit Course</a>
+    <a href="{% url 'academics:course_list' %}" class="btn btn-outline-secondary">Back</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header">Course Information</div>
+      <div class="card-body">
+        <div class="mb-2"><div class="detail-label">Course code</div><div class="detail-value">{{ course.code }}</div></div>
+        <div class="mb-2"><div class="detail-label">Title</div><div class="detail-value">{{ course.title }}</div></div>
+        <div class="mb-2"><div class="detail-label">Department</div><div class="detail-value">{{ course.department.name }}</div></div>
+        <div class="mb-2"><div class="detail-label">Credit hours</div><div class="detail-value">{{ course.credit_hours }}</div></div>
+        <div class="mb-0"><div class="detail-label">Status</div><div class="detail-value">{% if course.is_active %}<span class="badge-status badge-present">Active</span>{% else %}<span class="badge-status badge-absent">Inactive</span>{% endif %}</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card mb-4">
+      <div class="card-header">Assigned Lecturers</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <thead><tr><th>Lecturer</th><th>Semester</th><th>Academic Year</th></tr></thead>
+            <tbody>
+              {% for a in assignments %}
+              <tr><td>{{ a.lecturer.full_name }}</td><td>{{ a.semester.get_name_display }}</td><td>{{ a.academic_year.name }}</td></tr>
+              {% empty %}<tr><td colspan="3"><div class="empty-state"><p>No lecturers assigned.</p></div></td></tr>{% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="card mb-4">
+      <div class="card-header">Registered Students</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <thead><tr><th>Reg. No.</th><th>Name</th><th>Semester</th><th>Academic Year</th></tr></thead>
+            <tbody>
+              {% for r in registrations %}
+              <tr><td>{{ r.student.registration_number }}</td><td>{{ r.student.full_name }}</td><td>{{ r.semester.get_name_display }}</td><td>{{ r.academic_year.name }}</td></tr>
+              {% empty %}<tr><td colspan="4"><div class="empty-state"><p>No students registered.</p></div></td></tr>{% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">Recent Class Sessions</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <thead><tr><th>Date</th><th>Lecturer</th><th>Venue</th><th>Time</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for s in sessions %}
+              <tr>
+                <td>{{ s.date|date:"d M Y" }}</td>
+                <td>{{ s.lecturer.full_name }}</td>
+                <td>{{ s.venue }}</td>
+                <td>{{ s.start_time|time:"H:i" }} - {{ s.end_time|time:"H:i" }}</td>
+                <td><span class="badge-status badge-{{ s.status|lower }}">{{ s.get_status_display }}</span></td>
+              </tr>
+              {% empty %}<tr><td colspan="5"><div class="empty-state"><p>No class sessions scheduled.</p></div></td></tr>{% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

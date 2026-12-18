@@ -1,0 +1,104 @@
+﻿{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>My Profile</h1>
+    <p>View and manage your account information.</p>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'accounts:profile_edit' %}" class="btn btn-outline-primary">Edit Profile</a>
+    <a href="{% url 'accounts:password_change' %}" class="btn btn-outline-secondary">Change Password</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-body text-center py-4">
+        {% if face_template and face_template.image %}
+          <img src="{{ face_template.image.url }}" alt="Registered face photo" class="profile-photo mx-auto mb-2" style="width:96px;height:96px;object-fit:cover;">
+          <div class="text-muted-custom mb-3" style="font-size:12px;">Registered face photo</div>
+        {% elif student and student.photo %}
+          <img src="{{ student.photo.url }}" alt="Student photo" class="profile-photo mx-auto mb-3" style="width:96px;height:96px;object-fit:cover;">
+        {% else %}
+          <div class="user-avatar mx-auto mb-3" style="width:72px;height:72px;font-size:22px;border-radius:10px;">
+            {{ request.user.first_name|default:request.user.username|slice:":1"|upper }}{{ request.user.last_name|slice:":1"|upper }}
+          </div>
+        {% endif %}
+        <h2 class="h5 mb-1" style="color:#172B43;">{{ request.user.get_full_name|default:request.user.username }}</h2>
+        <p class="text-muted-custom mb-2">{{ request.user.get_role_display }}</p>
+        <span class="badge-status {% if request.user.is_active_account %}badge-present{% else %}badge-absent{% endif %}">
+          {% if request.user.is_active_account %}Active{% else %}Inactive{% endif %}
+        </span>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header">Account Information</div>
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <div class="detail-label">Username</div>
+            <div class="detail-value">{{ request.user.username }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="detail-label">Full name</div>
+            <div class="detail-value">{{ request.user.get_full_name|default:"-" }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="detail-label">Email address</div>
+            <div class="detail-value">{{ request.user.email|default:"-" }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="detail-label">Phone number</div>
+            <div class="detail-value">{{ request.user.phone_number|default:"-" }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="detail-label">Role</div>
+            <div class="detail-value">{{ request.user.get_role_display }}</div>
+          </div>
+          <div class="col-md-6">
+            <div class="detail-label">Last login</div>
+            <div class="detail-value">{{ request.user.last_login|date:"d M Y, H:i"|default:"-" }}</div>
+          </div>
+        </div>
+
+        {% if student %}
+        <hr class="my-4" style="border-color:#E1E6EB;">
+        <h3 class="h6 fw-semibold mb-3" style="color:#172B43;">Student Details</h3>
+        <div class="row g-3">
+          <div class="col-md-6"><div class="detail-label">Student ID</div><div class="detail-value">{{ student.student_id }}</div></div>
+          <div class="col-md-6"><div class="detail-label">Registration number</div><div class="detail-value">{{ student.registration_number }}</div></div>
+          <div class="col-md-6"><div class="detail-label">Department</div><div class="detail-value">{{ student.department.name }}</div></div>
+          <div class="col-md-6"><div class="detail-label">Programme</div><div class="detail-value">{{ student.programme.name }}</div></div>
+          <div class="col-md-6"><div class="detail-label">Year of study</div><div class="detail-value">Year {{ student.year_of_study }}</div></div>
+          <div class="col-md-6">
+            <div class="detail-label">Face Registration</div>
+            <div class="detail-value">
+              {% if face_template and face_template.is_usable %}
+                <span class="badge-status badge-present">Registered</span>
+              {% else %}
+                <span class="badge-status badge-absent">Not registered</span>
+              {% endif %}
+              <a href="{% url 'facial_recognition:my_registration' %}" class="ms-2" style="font-size:12px;">Manage</a>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+
+        {% if lecturer %}
+        <hr class="my-4" style="border-color:#E1E6EB;">
+        <h3 class="h6 fw-semibold mb-3" style="color:#172B43;">Lecturer Details</h3>
+        <div class="row g-3">
+          <div class="col-md-6"><div class="detail-label">Staff ID</div><div class="detail-value">{{ lecturer.staff_id }}</div></div>
+          <div class="col-md-6"><div class="detail-label">Department</div><div class="detail-value">{{ lecturer.department.name }}</div></div>
+          <div class="col-md-6"><div class="detail-label">Office location</div><div class="detail-value">{{ lecturer.office_location|default:"-" }}</div></div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% block title %}Lecturer Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Lecturer Dashboard</h1>
+    <p>Welcome, {{ lecturer.full_name }}. Here is your teaching overview.</p>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'attendance:select_session' %}" class="btn btn-primary">Record Attendance</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card"><div class="d-flex justify-content-between align-items-start"><div>
+      <div class="stat-label">Assigned Courses</div>
+      <div class="stat-value">{{ assignments|length }}</div>
+      <div class="stat-meta">Courses assigned to you</div>
+    </div><div class="stat-icon"><i data-lucide="book-open"></i></div></div></div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card"><div class="d-flex justify-content-between align-items-start"><div>
+      <div class="stat-label">Today's Classes</div>
+      <div class="stat-value">{{ todays_sessions|length }}</div>
+      <div class="stat-meta">Scheduled for today</div>
+    </div><div class="stat-icon"><i data-lucide="calendar-days"></i></div></div></div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card"><div class="d-flex justify-content-between align-items-start"><div>
+      <div class="stat-label">Pending Attendance</div>
+      <div class="stat-value" style="color:#A56E32;">{{ pending_sessions|length }}</div>
+      <div class="stat-meta">Sessions awaiting submission</div>
+    </div><div class="stat-icon amber"><i data-lucide="clock"></i></div></div></div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card"><div class="d-flex justify-content-between align-items-start"><div>
+      <div class="stat-label">Upcoming Sessions</div>
+      <div class="stat-value">{{ upcoming_sessions|length }}</div>
+      <div class="stat-meta">Next scheduled classes</div>
+    </div><div class="stat-icon green"><i data-lucide="calendar-check"></i></div></div></div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header"><span>Today's Sessions</span><a href="{% url 'academics:my_timetable' %}" style="font-size:12px;">View timetable</a></div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <thead><tr><th>Course</th><th>Time</th><th>Venue</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody>
+              {% for s in todays_sessions %}
+              <tr>
+                <td style="font-weight:500;">{{ s.course.code }}<div class="text-muted-custom" style="font-size:12px;">{{ s.course.title }}</div></td>
+                <td>{{ s.start_time|time:"H:i" }} - {{ s.end_time|time:"H:i" }}</td>
+                <td>{{ s.venue }}</td>
+                <td><span class="badge-status badge-{{ s.status|lower }}">{{ s.get_status_display }}</span></td>
+                <td><a href="{% url 'attendance:record' s.id %}" class="btn btn-sm btn-outline-primary">Record</a></td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="5"><div class="empty-state"><p>No classes scheduled for today.</p></div></td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header"><span>Pending Attendance</span></div>
+      <div class="card-body p-0">
+        <div class="list-group list-group-flush">
+          {% for s in pending_sessions %}
+          <div class="list-group-item px-3 py-3" style="border-color:#E1E6EB;">
+            <div class="d-flex justify-content-between align-items-start gap-2">
+              <div>
+                <div style="font-weight:500; font-size:13px;">{{ s.course.code }} - {{ s.course.title }}</div>
+                <div class="text-muted-custom" style="font-size:12px;">{{ s.date|date:"d M Y" }} &middot; {{ s.start_time|time:"H:i" }} &middot; {{ s.venue }}</div>
+              </div>
+              <a href="{% url 'attendance:record' s.id %}" class="btn btn-sm btn-outline-primary">Record</a>
+            </div>
+          </div>
+          {% empty %}
+          <div class="empty-state"><p>No pending attendance registers.</p></div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header"><span>Upcoming Sessions</span></div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <thead><tr><th>Date</th><th>Course</th><th>Time</th><th>Venue</th></tr></thead>
+            <tbody>
+              {% for s in upcoming_sessions %}
+              <tr>
+                <td>{{ s.date|date:"d M Y" }}</td>
+                <td>{{ s.course.code }}</td>
+                <td>{{ s.start_time|time:"H:i" }}</td>
+                <td>{{ s.venue }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="4"><div class="empty-state"><p>No upcoming sessions.</p></div></td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header"><span>Course Attendance Summary</span></div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <thead><tr><th>Course</th><th>Students</th><th>Average Attendance</th></tr></thead>
+            <tbody>
+              {% for cs in course_stats %}
+              <tr>
+                <td>{{ cs.course.code }}</td>
+                <td>{{ cs.total_students }}</td>
+                <td>
+                  <div class="d-flex align-items-center gap-2">
+                    <div style="min-width:42px;">{{ cs.average_percentage }}%</div>
+                    <div class="progress flex-grow-1" style="height:6px; background:#E9EDF1;">
+                      <div class="progress-bar" style="width:{{ cs.average_percentage }}%; background:#172B43;"></div>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="3"><div class="empty-state"><p>No course statistics available yet.</p></div></td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

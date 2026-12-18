@@ -1,0 +1,50 @@
+﻿
+
+:root {
+  /* =========================
+     BRAND / INTERFACE COLORS
+     ========================= */
+  --navy: #a1170ef0;      /* Sidebar, primary buttons, headings */
+  --navy-2: #263B53;    /* Hover/secondary navy */
+  --bg: #F4F6F8;        /* Main page background */
+  --card: #FFFFFF;      /* Card/table background */
+  --text: #263444;      /* Main text color */
+  --muted: #687789;     /* Secondary/muted text */
+  --border: #E1E6EB;    /* Borders and dividers */
+
+  /* Status colors (use for badges/alerts only) */
+  --green: #315C55;     /* Success / Present / Satisfactory */
+  --amber: #A56E32;     /* Warning / Late */
+  --red: #A94442;       /* Danger / Absent / Critical */
+
+
+  --sidebar-width: 260px;
+
+  /* =========================
+     TYPOGRAPHY (FONT SETTINGS)
+     ========================= */
+  
+  --font-family: "Tahoma", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+
+  /* Base/body font settings */
+  --base-font-size: 14px;
+  --base-line-height: 1.6;
+
+  /* Headings / page titles */
+  --page-title-size: 22px;
+  --card-title-size: 14px;
+
+  /* Sidebar text sizes */
+  --sidebar-brand-size: 15px;
+  --sidebar-link-size: 14px;
+
+  /* Table and small text sizes (helper text, captions, muted notes) */
+  --table-font-size: 14px;
+  --small-text-size: 14px;
+
+  /* Buttons and form controls */
+  --button-font-size: 14px;
+  --input-font-size: 14px;
+}
+
+

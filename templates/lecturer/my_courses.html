@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}My Courses{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>My Courses</h1>
+    <p>Courses assigned to you.</p>
+  </div>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead><tr><th>Course Code</th><th>Course Title</th><th>Department</th><th>Semester</th><th>Academic Year</th></tr></thead>
+        <tbody>
+          {% for a in assignments %}
+          <tr>
+            <td style="font-weight:500;">{{ a.course.code }}</td>
+            <td>{{ a.course.title }}</td>
+            <td>{{ a.course.department.name }}</td>
+            <td>{{ a.semester.get_name_display }}</td>
+            <td>{{ a.academic_year.name }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5"><div class="empty-state"><p>No courses have been assigned to you yet.</p></div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

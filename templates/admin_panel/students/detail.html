@@ -1,0 +1,117 @@
+﻿{% extends "base.html" %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ student.full_name }}</h1>
+    <p>{{ student.registration_number }} &middot; {{ student.student_id }}</p>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'facial_recognition:registration_list' %}" class="btn btn-outline-primary">Face Registrations</a>
+    <a href="{% url 'students:student_edit' student.pk %}" class="btn btn-outline-secondary">Edit Student</a>
+    <a href="{% url 'students:student_list' %}" class="btn btn-outline-secondary">Back to List</a>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-body text-center py-4">
+        {% if face_template and face_template.image %}
+          <img src="{{ face_template.image.url }}" alt="Registered face photo" class="profile-photo mb-2" style="width:120px;height:120px;object-fit:cover;">
+          <div class="text-muted-custom mb-3" style="font-size:12px;">Registered face photo</div>
+        {% elif student.photo %}
+          <img src="{{ student.photo.url }}" alt="Student photo" class="profile-photo mb-3" style="width:120px;height:120px;">
+        {% else %}
+          <div class="user-avatar mx-auto mb-3" style="width:72px;height:72px;font-size:22px;border-radius:10px;">{{ student.user.first_name|slice:":1" }}{{ student.user.last_name|slice:":1" }}</div>
+        {% endif %}
+        <h2 class="h6 mb-1" style="color:#172B43;">{{ student.full_name }}</h2>
+        <p class="text-muted-custom mb-2" style="font-size:13px;">{{ student.registration_number }}</p>
+        {% if student.is_active %}<span class="badge-status badge-present">Active</span>{% else %}<span class="badge-status badge-absent">Inactive</span>{% endif %}
+      </div>
+      <div class="card-body border-top" style="border-color:#E1E6EB !important;">
+        <div class="mb-2"><div class="detail-label">Department</div><div class="detail-value">{{ student.department.name }}</div></div>
+        <div class="mb-2"><div class="detail-label">Programme</div><div class="detail-value">{{ student.programme.name }}</div></div>
+        <div class="mb-2"><div class="detail-label">Year of Study</div><div class="detail-value">Year {{ student.year_of_study }}</div></div>
+        <div class="mb-2"><div class="detail-label">Email</div><div class="detail-value">{{ student.user.email|default:"-" }}</div></div>
+        <div class="mb-2"><div class="detail-label">Phone</div><div class="detail-value">{{ student.phone_number|default:"-" }}</div></div>
+        <div class="mb-0"><div class="detail-label">Face Registration</div><div class="detail-value">{% if face_template and face_template.is_usable %}Registered with consent{% else %}Not registered{% endif %}</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="row g-3 mb-4">
+      <div class="col-sm-4">
+        <div class="stat-card">
+          <div class="stat-label">Overall Attendance</div>
+          <div class="stat-value" style="font-size:24px;">{{ overall.percentage }}%</div>
+          <div class="stat-meta"><span class="badge-status {% if overall.classification == 'Satisfactory' %}badge-satisfactory{% elif overall.classification == 'Warning' %}badge-warning{% else %}badge-critical{% endif %}">{{ overall.classification }}</span></div>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="stat-card">
+          <div class="stat-label">Classes Attended</div>
+          <div class="stat-value" style="font-size:24px;">{{ overall.attended }}</div>
+          <div class="stat-meta">Out of {{ overall.total_sessions }} sessions</div>
+        </div>
+      </div>
+      <div class="col-sm-4">
+        <div class="stat-card">
+          <div class="stat-label">Absences</div>
+          <div class="stat-value" style="font-size:24px; color:#A94442;">{{ overall.absent }}</div>
+          <div class="stat-meta">Excused: {{ overall.excused }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card mb-4">
+      <div class="card-header">Course Attendance</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <thead><tr><th>Course</th><th>Sessions</th><th>Attended</th><th>Absent</th><th>Rate</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for c in overall.courses %}
+              <tr>
+                <td>{{ c.course.code }} - {{ c.course.title }}</td>
+                <td>{{ c.total_sessions }}</td>
+                <td>{{ c.attended }}</td>
+                <td>{{ c.absent }}</td>
+                <td>{{ c.percentage }}%</td>
+                <td><span class="badge-status {% if c.classification == 'Satisfactory' %}badge-satisfactory{% elif c.classification == 'Warning' %}badge-warning{% else %}badge-critical{% endif %}">{{ c.classification }}</span></td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="6"><div class="empty-state"><p>No course registrations or attendance records found.</p></div></td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">Recent Attendance Records</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <thead><tr><th>Date</th><th>Course</th><th>Status</th><th>Arrival</th><th>Submitted</th></tr></thead>
+            <tbody>
+              {% for r in recent_attendance %}
+              <tr>
+                <td>{{ r.class_session.date|date:"d M Y" }}</td>
+                <td>{{ r.class_session.course.code }}</td>
+                <td><span class="badge-status badge-{{ r.status|lower }}">{{ r.get_status_display }}</span></td>
+                <td>{{ r.arrival_time|time:"H:i"|default:"-" }}</td>
+                <td>{% if r.is_submitted %}<span class="badge-status badge-present">Yes</span>{% else %}<span class="badge-status badge-secondary">Draft</span>{% endif %}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="5"><div class="empty-state"><p>No attendance records found.</p></div></td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

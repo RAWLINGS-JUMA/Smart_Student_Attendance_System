@@ -1,0 +1,53 @@
+﻿{% extends "base.html" %}
+{% block title %}{{ page_title }}{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ lecturer.full_name }}</h1>
+    <p>{{ lecturer.staff_id }} &middot; {{ lecturer.department.name }}</p>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'lecturers:lecturer_edit' lecturer.pk %}" class="btn btn-outline-primary">Edit Lecturer</a>
+    <a href="{% url 'lecturers:lecturer_list' %}" class="btn btn-outline-secondary">Back to List</a>
+  </div>
+</div>
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card">
+      <div class="card-header">Lecturer Information</div>
+      <div class="card-body">
+        <div class="mb-2"><div class="detail-label">Staff ID</div><div class="detail-value">{{ lecturer.staff_id }}</div></div>
+        <div class="mb-2"><div class="detail-label">Full name</div><div class="detail-value">{{ lecturer.full_name }}</div></div>
+        <div class="mb-2"><div class="detail-label">Email</div><div class="detail-value">{{ lecturer.user.email|default:"-" }}</div></div>
+        <div class="mb-2"><div class="detail-label">Phone</div><div class="detail-value">{{ lecturer.phone_number|default:"-" }}</div></div>
+        <div class="mb-2"><div class="detail-label">Department</div><div class="detail-value">{{ lecturer.department.name }}</div></div>
+        <div class="mb-2"><div class="detail-label">Office</div><div class="detail-value">{{ lecturer.office_location|default:"-" }}</div></div>
+        <div class="mb-0"><div class="detail-label">Status</div><div class="detail-value">{% if lecturer.is_active %}<span class="badge-status badge-present">Active</span>{% else %}<span class="badge-status badge-absent">Inactive</span>{% endif %}</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header">Assigned Courses</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <thead><tr><th>Course</th><th>Semester</th><th>Academic Year</th></tr></thead>
+            <tbody>
+              {% for a in assignments %}
+              <tr>
+                <td>{{ a.course.code }} - {{ a.course.title }}</td>
+                <td>{{ a.semester.get_name_display }}</td>
+                <td>{{ a.academic_year.name }}</td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="3"><div class="empty-state"><p>No course assignments found.</p></div></td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

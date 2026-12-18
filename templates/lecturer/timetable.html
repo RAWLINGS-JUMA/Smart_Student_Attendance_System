@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Class Timetable{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Class Timetable</h1>
+    <p>Your scheduled class sessions.</p>
+  </div>
+</div>
+<div class="filter-bar">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-4">
+      <label class="form-label">Status</label>
+      <select name="status" class="form-select">
+        <option value="">All statuses</option>
+        {% for val,label in statuses %}<option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-outline-primary">Filter</button>
+      <a href="{% url 'academics:my_timetable' %}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead><tr><th>Date</th><th>Course</th><th>Time</th><th>Venue</th><th>Semester</th><th>Status</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for s in sessions %}
+          <tr>
+            <td>{{ s.date|date:"d M Y" }}</td>
+            <td style="font-weight:500;">{{ s.course.code }}<div class="text-muted-custom" style="font-size:12px;">{{ s.course.title }}</div></td>
+            <td>{{ s.start_time|time:"H:i" }} - {{ s.end_time|time:"H:i" }}</td>
+            <td>{{ s.venue }}</td>
+            <td>{{ s.semester }}</td>
+            <td><span class="badge-status badge-{{ s.status|lower }}">{{ s.get_status_display }}</span></td>
+            <td>
+              {% if s.status != 'CANCELLED' %}
+                <a href="{% url 'attendance:record' s.id %}" class="btn btn-sm btn-outline-primary">Attendance</a>
+              {% else %}
+                <span class="text-muted-custom">-</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7"><div class="empty-state"><p>No class sessions found.</p></div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,268 @@
+﻿{% extends "base.html" %}
+{% block title %}Administrator Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Administrator Dashboard</h1>
+    <p>Overview of the Smart Student Attendance System.</p>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'reports:attendance_report' %}" class="btn btn-outline-primary">View Reports</a>
+    <a href="{% url 'students:student_create' %}" class="btn btn-primary">Register Student</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="stat-label">Total Students</div>
+          <div class="stat-value">{{ summary.total_students|default:0 }}</div>
+          <div class="stat-meta">Active registered students</div>
+        </div>
+        <div class="stat-icon"><i data-lucide="users"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="stat-label">Total Lecturers</div>
+          <div class="stat-value">{{ summary.total_lecturers|default:0 }}</div>
+          <div class="stat-meta">Active teaching staff</div>
+        </div>
+        <div class="stat-icon"><i data-lucide="user-check"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="stat-label">Total Courses</div>
+          <div class="stat-value">{{ summary.total_courses|default:0 }}</div>
+          <div class="stat-meta">Active courses</div>
+        </div>
+        <div class="stat-icon"><i data-lucide="book-open"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="stat-label">Overall Attendance</div>
+          <div class="stat-value">{{ summary.overall_percentage|default:0 }}%</div>
+          <div class="stat-meta">Submitted attendance records</div>
+        </div>
+        <div class="stat-icon green"><i data-lucide="check-circle"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="stat-label">Departments</div>
+          <div class="stat-value" style="font-size:24px;">{{ summary.total_departments|default:0 }}</div>
+          <div class="stat-meta">Registered departments</div>
+        </div>
+        <div class="stat-icon"><i data-lucide="building-2"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="stat-label">Class Sessions</div>
+          <div class="stat-value" style="font-size:24px;">{{ summary.total_sessions|default:0 }}</div>
+          <div class="stat-meta">Total scheduled sessions</div>
+        </div>
+        <div class="stat-icon"><i data-lucide="calendar-days"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="stat-label">Poor Attendance Cases</div>
+          <div class="stat-value" style="font-size:24px; color:#A94442;">{{ summary.poor_attendance_count|default:0 }}</div>
+          <div class="stat-meta">Below satisfactory threshold</div>
+        </div>
+        <div class="stat-icon red"><i data-lucide="alert-triangle"></i></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card">
+      <div class="d-flex justify-content-between align-items-start">
+        <div>
+          <div class="stat-label">System Status</div>
+          <div class="stat-value" style="font-size:20px; color:#315C55;">Operational</div>
+          <div class="stat-meta">Attendance tracking active</div>
+        </div>
+        <div class="stat-icon green"><i data-lucide="activity"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-8">
+    <div class="card h-100">
+      <div class="card-header">
+        <span>Attendance Trend (Recent Submissions)</span>
+        <span class="text-muted-custom" style="font-size:12px; font-weight:400;">Attendance rate by submission day</span>
+      </div>
+      <div class="card-body">
+        {% if trend_labels %}
+          <canvas id="attendanceTrendChart" height="110"></canvas>
+        {% else %}
+          <div class="empty-state">
+            <div class="empty-icon"><i data-lucide="bar-chart-3" style="width:32px;height:32px;"></i></div>
+            <p>No submitted attendance data available yet. Attendance trends will appear here once lecturers submit records.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card h-100">
+      <div class="card-header">Department Overview</div>
+      <div class="card-body p-0">
+        {% if dept_stats %}
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <thead><tr><th>Department</th><th>Students</th><th>At Risk</th></tr></thead>
+            <tbody>
+              {% for d in dept_stats %}
+              <tr>
+                <td>{{ d.department.code }}</td>
+                <td>{{ d.student_count }}</td>
+                <td>{% if d.poor_count %}<span class="badge-status badge-warning">{{ d.poor_count }}</span>{% else %}<span class="text-muted-custom">0</span>{% endif %}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+          <div class="empty-state"><p>No departments found. Add departments to see statistics.</p></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header">
+        <span>Students Requiring Attention</span>
+        <a href="{% url 'reports:attendance_report' %}" style="font-size:12px;">View reports</a>
+      </div>
+      <div class="card-body p-0">
+        {% if poor_students %}
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <thead><tr><th>Student</th><th>Course</th><th>Attendance</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for row in poor_students %}
+              <tr>
+                <td>
+                  <div style="font-weight:500;">{{ row.student.full_name }}</div>
+                  <div class="text-muted-custom" style="font-size:12px;">{{ row.student.registration_number }}</div>
+                </td>
+                <td>{{ row.course.code }}</td>
+                <td>{{ row.percentage }}%</td>
+                <td>
+                  {% if row.classification == 'Critical' %}
+                    <span class="badge-status badge-critical">Critical</span>
+                  {% else %}
+                    <span class="badge-status badge-warning">Warning</span>
+                  {% endif %}
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+          <div class="empty-state"><p>No poor attendance cases found. This is a good sign, or attendance has not been recorded yet.</p></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header">
+        <span>Recent Activity</span>
+        <a href="{% url 'accounts:audit_logs' %}" style="font-size:12px;">View all</a>
+      </div>
+      <div class="card-body p-0">
+        {% if recent_logs %}
+        <div class="list-group list-group-flush">
+          {% for log in recent_logs %}
+          <div class="list-group-item px-3 py-3" style="border-color:#E1E6EB;">
+            <div class="d-flex justify-content-between gap-2">
+              <div style="font-size:13px; color:#263444;">{{ log.description }}</div>
+              <div class="text-muted-custom" style="font-size:11px; white-space:nowrap;">{{ log.created_at|date:"d M, H:i" }}</div>
+            </div>
+            <div class="text-muted-custom" style="font-size:11px; margin-top:2px;">
+              {{ log.actor.get_full_name|default:log.actor.username|default:"System" }} &middot; {{ log.get_action_display }}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+        {% else %}
+          <div class="empty-state"><p>No recent activity recorded yet.</p></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if trend_labels %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  (function() {
+    const ctx = document.getElementById('attendanceTrendChart');
+    if (!ctx) return;
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: {{ trend_labels|safe }},
+        datasets: [{
+          label: 'Attendance Rate (%)',
+          data: {{ trend_values|safe }},
+          borderColor: '#172B43',
+          backgroundColor: 'rgba(23,43,67,0.06)',
+          borderWidth: 2,
+          pointBackgroundColor: '#172B43',
+          pointRadius: 3,
+          tension: 0.3,
+          fill: true
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' }, grid: { color: '#EEF1F4' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  })();
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,66 @@
+﻿{% extends "base.html" %}
+{% block title %}System Settings{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>System Settings</h1>
+  </div>
+</div>
+<div class="row">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header">System Branding &amp; Attendance Thresholds</div>
+      <div class="card-body">
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="alert alert-danger">{% for e in form.non_field_errors %}{{ e }}{% endfor %}</div>
+          {% endif %}
+          <div class="row g-3">
+            <div class="col-12">
+              <label class="form-label" for="{{ form.university_name.id_for_label }}">University name</label>
+              {{ form.university_name }}
+              <div class="form-text">Change the University Name here</div>
+              {% for error in form.university_name.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="{{ form.satisfactory_min.id_for_label }}">Satisfactory minimum (%)</label>
+              {{ form.satisfactory_min }}
+              <div class="form-text">Students at or above this percentage are classified as Satisfactory.</div>
+              {% for error in form.satisfactory_min.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="col-md-6">
+              <label class="form-label" for="{{ form.warning_min.id_for_label }}">Warning minimum (%)</label>
+              {{ form.warning_min }}
+              <div class="form-text">Students at or above this (but below satisfactory) are classified as Warning. Below this is Critical.</div>
+              {% for error in form.warning_min.errors %}<div class="invalid-feedback d-block">{{ error }}</div>{% endfor %}
+            </div>
+          </div>
+          <div class="mt-4">
+            <button type="submit" class="btn btn-primary">Save settings</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header">Classification Guide</div>
+      <div class="card-body">
+        <div class="d-flex align-items-start gap-3 mb-3">
+          <span class="badge-status badge-satisfactory mt-1">Satisfactory</span>
+          <div style="font-size:13px; color:#687789;">Attendance is at or above the satisfactory minimum. No action needed.</div>
+        </div>
+        <div class="d-flex align-items-start gap-3 mb-3">
+          <span class="badge-status badge-warning mt-1">Warning</span>
+          <div style="font-size:13px; color:#687789;">Attendance is below satisfactory but at or above the warning minimum. Student should be monitored.</div>
+        </div>
+        <div class="d-flex align-items-start gap-3">
+          <span class="badge-status badge-critical mt-1">Critical</span>
+          <div style="font-size:13px; color:#687789;">Attendance is below the warning minimum. Intervention is recommended.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

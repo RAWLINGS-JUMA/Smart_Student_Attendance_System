@@ -1,0 +1,86 @@
+﻿{% extends "base.html" %}
+{% block title %}Record Attendance{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Record Attendance</h1>
+    <p>{{ session.course.code }} - {{ session.course.title }} &middot; {{ session.date|date:"d M Y" }} &middot; {{ session.start_time|time:"H:i" }}-{{ session.end_time|time:"H:i" }}</p>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'facial_recognition:verify_attendance' session.id %}" class="btn btn-outline-primary">Face Verification</a>
+    <a href="{% url 'attendance:select_session' %}" class="btn btn-outline-secondary">Back to Sessions</a>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body py-3">
+    <div class="row g-3">
+      <div class="col-md-3"><div class="detail-label">Course</div><div class="detail-value">{{ session.course.code }} - {{ session.course.title }}</div></div>
+      <div class="col-md-2"><div class="detail-label">Date</div><div class="detail-value">{{ session.date|date:"d M Y" }}</div></div>
+      <div class="col-md-2"><div class="detail-label">Time</div><div class="detail-value">{{ session.start_time|time:"H:i" }} - {{ session.end_time|time:"H:i" }}</div></div>
+      <div class="col-md-2"><div class="detail-label">Venue</div><div class="detail-value">{{ session.venue }}</div></div>
+      <div class="col-md-3"><div class="detail-label">Session Status</div><div class="detail-value"><span class="badge-status badge-{{ session.status|lower }}">{{ session.get_status_display }}</span>{% if already_submitted %} <span class="badge-status badge-present ms-1">Submitted</span>{% else %} <span class="badge-status badge-warning ms-1">Draft/Not submitted</span>{% endif %}</div></div>
+    </div>
+  </div>
+</div>
+
+{% if rows %}
+<form method="post">
+  {% csrf_token %}
+  <div class="card">
+    <div class="card-header">
+      <span>Student Attendance Register</span>
+      <div class="d-flex gap-2 no-print">
+        <button type="button" id="markAllPresent" class="btn btn-sm btn-outline-secondary">Mark All Present</button>
+        <button type="button" id="markAllAbsent" class="btn btn-sm btn-outline-secondary">Mark All Absent</button>
+      </div>
+    </div>
+    <div class="card-body p-0">
+      <div class="table-responsive">
+        <table class="table mb-0">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Reg. No.</th>
+              <th>Student Name</th>
+              <th>Status</th>
+              <th>Arrival Time</th>
+              <th>Departure Time</th>
+              <th>Remarks</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in rows %}
+            <tr>
+              <td>{{ forloop.counter }}</td>
+              <td style="font-weight:500;">{{ row.student.registration_number }}</td>
+              <td>{{ row.student.full_name }}</td>
+              <td style="min-width:140px;">
+                <select name="s_{{ row.student.id }}_status" class="form-select form-select-sm attendance-status">
+                  {% for val,label in status_choices %}
+                    <option value="{{ val }}" {% if row.record.status == val %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+              </td>
+              <td style="min-width:130px;"><input type="time" name="s_{{ row.student.id }}_arrival" class="form-control form-control-sm" value="{{ row.record.arrival_time|time:'H:i' }}"></td>
+              <td style="min-width:130px;"><input type="time" name="s_{{ row.student.id }}_departure" class="form-control form-control-sm" value="{{ row.record.departure_time|time:'H:i' }}"></td>
+              <td style="min-width:180px;"><input type="text" name="s_{{ row.student.id }}_remarks" class="form-control form-control-sm" value="{{ row.record.remarks|default:'' }}" placeholder="Optional"></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card-footer d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div class="text-muted-custom" style="font-size:12px;">Total students: {{ rows|length }}. Saving a draft does not mark the session as submitted.</div>
+      <div class="d-flex gap-2">
+        <button type="submit" name="action" value="save" class="btn btn-outline-primary">Save Draft</button>
+        <button type="submit" name="action" value="submit" class="btn btn-primary" data-confirm="Submit this attendance register? Submitted records will be used in attendance calculations." onclick="return confirm('Submit this attendance register? Submitted records will be used in attendance calculations.');">Submit Attendance</button>
+      </div>
+    </div>
+  </div>
+</form>
+{% else %}
+<div class="card"><div class="card-body"><div class="empty-state"><p>No students are registered for this course in the selected semester/academic year. Register students first, then record attendance.</p></div></div></div>
+{% endif %}
+{% endblock %}

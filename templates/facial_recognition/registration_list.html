@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Face Registrations{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Face Registrations</h1>
+    <p>Consent-based face registrations. Students can withdraw consent at any time.</p>
+  </div>
+</div>
+
+{% if not is_available %}
+<div class="alert alert-warning">opencv-contrib-python is required for face matching. Install it with <code>pip install opencv-contrib-python</code>.</div>
+{% endif %}
+
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead><tr><th>Student</th><th>Registration No.</th><th>Consent</th><th>Status</th><th>Image</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for t in templates %}
+          <tr>
+            <td>{{ t.student.user.get_full_name|default:t.student.user.username }}</td>
+            <td style="font-weight:500;">{{ t.student.registration_number }}</td>
+            <td>{{ t.consent_date|date:"d M Y H:i"|default:"—" }}</td>
+            <td>
+              {% if t.is_usable %}<span class="badge-status badge-present">Active</span>
+              {% else %}<span class="badge-status badge-absent">Not registered / withdrawn</span>{% endif %}
+            </td>
+            <td>{% if t.image %}<img src="{{ t.image.url }}" alt="Face" style="height:48px;width:48px;object-fit:cover;" class="rounded">{% else %}—{% endif %}</td>
+            <td>
+              <form method="post" action="{% url 'facial_recognition:delete_registration' t.id %}" onsubmit="return confirm('Delete this face registration?');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+              </form>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6"><div class="empty-state"><p>No students have registered a face image yet.</p></div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

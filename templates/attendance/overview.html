@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Attendance Records{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Attendance Records</h1>
+    <p>View and manage attendance by class session.</p>
+  </div>
+  <div class="page-actions">
+    {% if request.user.is_lecturer %}
+    <a href="{% url 'attendance:select_session' %}" class="btn btn-primary">Record Attendance</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="filter-bar">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label">Search</label>
+      <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Course code, title, or venue">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Session Status</label>
+      <select name="status" class="form-select">
+        <option value="">All statuses</option>
+        {% for val,label in statuses %}<option value="{{ val }}" {% if status_filter == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-outline-primary">Filter</button>
+      <a href="{% url 'attendance:overview' %}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead><tr><th>Date</th><th>Course</th><th>Lecturer</th><th>Venue</th><th>Session Status</th><th>Attendance</th><th>Action</th></tr></thead>
+        <tbody>
+          {% for row in session_rows %}
+          <tr>
+            <td>{{ row.session.date|date:"d M Y" }}</td>
+            <td style="font-weight:500;">{{ row.session.course.code }}<div class="text-muted-custom" style="font-size:12px;">{{ row.session.course.title }}</div></td>
+            <td>{{ row.session.lecturer.full_name }}</td>
+            <td>{{ row.session.venue }}</td>
+            <td><span class="badge-status badge-{{ row.session.status|lower }}">{{ row.session.get_status_display }}</span></td>
+            <td>
+              {% if row.is_submitted %}
+                <span class="badge-status badge-present">Submitted ({{ row.submitted }}/{{ row.total }})</span>
+              {% elif row.pending %}
+                <span class="badge-status badge-warning">Not recorded</span>
+              {% else %}
+                <span class="badge-status badge-secondary">Draft ({{ row.submitted }}/{{ row.total }})</span>
+              {% endif %}
+            </td>
+            <td>
+              <div class="table-actions">
+                <a href="{% url 'attendance:session_detail' row.session.id %}" class="btn btn-sm btn-outline-secondary">View</a>
+                {% if request.user.is_lecturer and row.session.status != 'CANCELLED' %}
+                <a href="{% url 'attendance:record' row.session.id %}" class="btn btn-sm btn-outline-primary">Record</a>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7"><div class="empty-state"><p>No class sessions found.</p></div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

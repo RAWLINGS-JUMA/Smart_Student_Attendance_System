@@ -1,0 +1,205 @@
+﻿{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ page_title|default:"Dashboard" }}{% endblock %} | Smart Student Attendance System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Edit static/css/theme.css to change fonts, sizes, and colors -->
+  <link rel="stylesheet" href="{% static 'css/theme.css' %}">
+  <link rel="stylesheet" href="{% static 'css/app.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <div class="app-shell">
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">SA</div>
+        <div>
+          <div class="brand-name">Smart Attendance</div>
+          <div class="brand-sub">University Management System</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}" href="{% url 'accounts:dashboard' %}">
+          <i data-lucide="layout-dashboard"></i><span>Dashboard</span>
+        </a>
+
+        {% if request.user.is_admin %}
+          <div class="nav-section-label">Administration</div>
+          <a class="nav-link {% if '/students/' in request.path and '/my-' not in request.path %}active{% endif %}" href="{% url 'students:student_list' %}">
+            <i data-lucide="users"></i><span>Students</span>
+          </a>
+          <a class="nav-link {% if '/lecturers/' in request.path %}active{% endif %}" href="{% url 'lecturers:lecturer_list' %}">
+            <i data-lucide="user-check"></i><span>Lecturers</span>
+          </a>
+          <a class="nav-link {% if '/academics/departments' in request.path %}active{% endif %}" href="{% url 'academics:department_list' %}">
+            <i data-lucide="building-2"></i><span>Departments</span>
+          </a>
+          <a class="nav-link {% if '/academics/programmes' in request.path %}active{% endif %}" href="{% url 'academics:programme_list' %}">
+            <i data-lucide="graduation-cap"></i><span>Programmes</span>
+          </a>
+          <a class="nav-link {% if '/academics/courses' in request.path %}active{% endif %}" href="{% url 'academics:course_list' %}">
+            <i data-lucide="book-open"></i><span>Courses</span>
+          </a>
+          <a class="nav-link {% if '/academics/course-assignments' in request.path %}active{% endif %}" href="{% url 'academics:assignment_list' %}">
+            <i data-lucide="user-cog"></i><span>Course Assignments</span>
+          </a>
+          <a class="nav-link {% if '/academics/course-registrations' in request.path %}active{% endif %}" href="{% url 'academics:student_course_list' %}">
+            <i data-lucide="clipboard-list"></i><span>Course Registrations</span>
+          </a>
+          <a class="nav-link {% if '/academics/sessions' in request.path %}active{% endif %}" href="{% url 'academics:session_list' %}">
+            <i data-lucide="calendar-days"></i><span>Class Sessions</span>
+          </a>
+          <a class="nav-link {% if '/academics/academic-years' in request.path %}active{% endif %}" href="{% url 'academics:academic_year_list' %}">
+            <i data-lucide="calendar-range"></i><span>Academic Years</span>
+          </a>
+          <a class="nav-link {% if '/academics/semesters' in request.path %}active{% endif %}" href="{% url 'academics:semester_list' %}">
+            <i data-lucide="calendar"></i><span>Semesters</span>
+          </a>
+
+          <div class="nav-section-label">Attendance & Reports</div>
+          <a class="nav-link {% if request.path == '/attendance/' or '/attendance/session/' in request.path %}active{% endif %}" href="{% url 'attendance:overview' %}">
+            <i data-lucide="check-square"></i><span>Attendance Records</span>
+          </a>
+          <a class="nav-link {% if '/reports/' in request.path %}active{% endif %}" href="{% url 'reports:index' %}">
+            <i data-lucide="bar-chart-3"></i><span>Reports &amp; Analytics</span>
+          </a>
+          <a class="nav-link {% if '/face/' in request.path %}active{% endif %}" href="{% url 'facial_recognition:registration_list' %}">
+            <i data-lucide="scan-face"></i><span>Face Registrations</span>
+          </a>
+
+          <div class="nav-section-label">System</div>
+          <a class="nav-link {% if '/manage/users' in request.path %}active{% endif %}" href="{% url 'accounts:user_list' %}">
+            <i data-lucide="shield"></i><span>User Management</span>
+          </a>
+          <a class="nav-link {% if '/manage/settings' in request.path %}active{% endif %}" href="{% url 'accounts:system_settings' %}">
+            <i data-lucide="settings"></i><span>System Settings</span>
+          </a>
+          <a class="nav-link {% if '/manage/audit-logs' in request.path %}active{% endif %}" href="{% url 'accounts:audit_logs' %}">
+            <i data-lucide="scroll-text"></i><span>Audit Logs</span>
+          </a>
+
+        {% elif request.user.is_lecturer %}
+          <div class="nav-section-label">Teaching</div>
+          <a class="nav-link {% if '/academics/my-courses' in request.path %}active{% endif %}" href="{% url 'academics:my_courses' %}">
+            <i data-lucide="book-open"></i><span>My Courses</span>
+          </a>
+          <a class="nav-link {% if '/academics/my-timetable' in request.path %}active{% endif %}" href="{% url 'academics:my_timetable' %}">
+            <i data-lucide="calendar-days"></i><span>Class Timetable</span>
+          </a>
+          <a class="nav-link {% if '/attendance/select-session' in request.path or '/attendance/record/' in request.path %}active{% endif %}" href="{% url 'attendance:select_session' %}">
+            <i data-lucide="check-square"></i><span>Record Attendance</span>
+          </a>
+          <a class="nav-link {% if '/attendance/history' in request.path or request.path == '/attendance/' %}active{% endif %}" href="{% url 'attendance:history' %}">
+            <i data-lucide="history"></i><span>Attendance History</span>
+          </a>
+          <a class="nav-link {% if '/face/verify/' in request.path %}active{% endif %}" href="{% url 'facial_recognition:verify_select' %}">
+            <i data-lucide="scan-face"></i><span>Face Verification</span>
+          </a>
+          <a class="nav-link {% if '/reports/' in request.path %}active{% endif %}" href="{% url 'reports:index' %}">
+            <i data-lucide="bar-chart-3"></i><span>Reports</span>
+          </a>
+
+        {% elif request.user.is_student %}
+          <div class="nav-section-label">My Academics</div>
+          <a class="nav-link {% if '/students/my-courses' in request.path %}active{% endif %}" href="{% url 'students:my_courses' %}">
+            <i data-lucide="book-open"></i><span>My Courses</span>
+          </a>
+          <a class="nav-link {% if '/students/my-attendance' in request.path %}active{% endif %}" href="{% url 'students:my_attendance' %}">
+            <i data-lucide="check-square"></i><span>My Attendance</span>
+          </a>
+          <a class="nav-link {% if '/students/my-analytics' in request.path %}active{% endif %}" href="{% url 'students:my_analytics' %}">
+            <i data-lucide="bar-chart-3"></i><span>Attendance Analytics</span>
+          </a>
+          <a class="nav-link {% if '/reports/' in request.path %}active{% endif %}" href="{% url 'reports:index' %}">
+            <i data-lucide="file-down"></i><span>My Reports</span>
+          </a>
+          <a class="nav-link {% if '/face/my-registration' in request.path %}active{% endif %}" href="{% url 'facial_recognition:my_registration' %}">
+            <i data-lucide="scan-face"></i><span>Face Registration</span>
+          </a>
+        {% endif %}
+
+        <div class="nav-section-label">Account</div>
+        <a class="nav-link {% if '/notifications/' in request.path %}active{% endif %}" href="{% url 'notifications:list' %}">
+          <i data-lucide="bell"></i><span>Notifications</span>
+          {% if unread_notifications_count %}<span class="ms-auto badge rounded-pill" style="background:#A94442;font-size:10px;">{{ unread_notifications_count }}</span>{% endif %}
+        </a>
+        <a class="nav-link {% if '/profile' in request.path %}active{% endif %}" href="{% url 'accounts:profile' %}">
+          <i data-lucide="user"></i><span>My Profile</span>
+        </a>
+        <a class="nav-link" href="{% url 'accounts:logout' %}" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+          <i data-lucide="log-out"></i><span>Logout</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-name">{{ request.user.get_full_name|default:request.user.username }}</div>
+        <div class="user-role">{{ request.user.get_role_display }}</div>
+      </div>
+    </aside>
+
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="topbar-icon-btn sidebar-toggle" id="sidebarToggle" type="button" aria-label="Open menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <div>
+            <p class="topbar-title">{{ page_title|default:"Dashboard" }}</p>
+            {% if page_subtitle %}<p class="topbar-sub d-none d-md-block">{{ page_subtitle }}</p>{% endif %}
+          </div>
+        </div>
+        <div class="topbar-right">
+          <a class="topbar-icon-btn" href="{% url 'notifications:list' %}" title="Notifications">
+            <i data-lucide="bell"></i>
+            {% if unread_notifications_count %}<span class="notif-badge">{{ unread_notifications_count }}</span>{% endif %}
+          </a>
+          <div class="user-chip">
+            <div class="user-avatar">{{ request.user.first_name|default:request.user.username|slice:":1"|upper }}{{ request.user.last_name|slice:":1"|upper }}</div>
+            <div class="user-chip-meta">
+              <div class="user-chip-name">{{ request.user.get_full_name|default:request.user.username }}</div>
+              <div class="user-chip-role">{{ request.user.get_role_display }}</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-content">
+        {% if messages %}
+          <div class="mb-3">
+            {% for message in messages %}
+              <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show alert-auto-dismiss" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+      </main>
+
+      <footer class="px-4 py-3 border-top bg-white text-muted-custom" style="font-size:12px;">
+        <div class="d-flex justify-content-between flex-wrap gap-2">
+          <span>&copy; {% now "Y" %} Smart Student Attendance System. All rights reserved.</span>
+          <span>University Attendance Management Platform</span>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <form id="logout-form" action="{% url 'accounts:logout' %}" method="post" class="d-none">{% csrf_token %}</form>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="{% static 'js/app.js' %}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

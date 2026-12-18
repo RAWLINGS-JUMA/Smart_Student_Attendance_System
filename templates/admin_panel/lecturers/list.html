@@ -1,0 +1,74 @@
+﻿{% extends "base.html" %}
+{% block title %}Lecturers{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Lecturers</h1>
+    <p>Manage lecturer records and assignments.</p>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'lecturers:lecturer_create' %}" class="btn btn-primary">Register Lecturer</a>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label">Search</label>
+      <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Name, staff ID, or email">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Department</label>
+      <select name="department" class="form-select">
+        <option value="">All departments</option>
+        {% for d in departments %}<option value="{{ d.id }}" {% if dept_filter == d.id|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-outline-primary">Filter</button>
+      <a href="{% url 'lecturers:lecturer_list' %}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead><tr><th>Lecturer</th><th>Staff ID</th><th>Department</th><th>Email</th><th>Status</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for l in lecturers %}
+          <tr>
+            <td style="font-weight:500;">{{ l.full_name }}</td>
+            <td>{{ l.staff_id }}</td>
+            <td>{{ l.department.name }}</td>
+            <td>{{ l.user.email|default:"-" }}</td>
+            <td>{% if l.is_active %}<span class="badge-status badge-present">Active</span>{% else %}<span class="badge-status badge-absent">Inactive</span>{% endif %}</td>
+            <td>
+              <div class="table-actions">
+                <a href="{% url 'lecturers:lecturer_detail' l.pk %}" class="btn btn-sm btn-outline-secondary">View</a>
+                <a href="{% url 'lecturers:lecturer_edit' l.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                <form method="post" action="{% url 'lecturers:lecturer_toggle' l.pk %}" data-confirm="Change this lecturer's status?">{% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-outline-secondary">{% if l.is_active %}Deactivate{% else %}Activate{% endif %}</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6"><div class="empty-state"><p>No lecturers found.</p></div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% if is_paginated %}
+  <div class="card-footer">
+    <nav><ul class="pagination pagination-sm mb-0">
+      {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ q }}&department={{ dept_filter }}">Previous</a></li>{% endif %}
+      <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+      {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ q }}&department={{ dept_filter }}">Next</a></li>{% endif %}
+    </ul></nav>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

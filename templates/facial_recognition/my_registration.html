@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Face Registration{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Face Registration</h1>
+    <p>Optional: register a face image to allow attendance verification by photo.</p>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'accounts:profile' %}" class="btn btn-outline-secondary">My Profile</a>
+  </div>
+</div>
+
+{% if template and template.is_usable %}
+<div class="alert alert-success">
+  <strong>Face photo uploaded successfully.</strong> Consent has been recorded. Your photo is now visible to administrators and on your profile.
+</div>
+{% endif %}
+
+{% if not is_available %}
+<div class="alert alert-warning">
+  Facial recognition is unavailable because <strong>opencv-contrib-python</strong> is not installed. Run
+  <code>pip install opencv-contrib-python</code> in the project virtual environment, then restart the server.
+  Manual attendance recording remains fully available.
+</div>
+{% endif %}
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header">Register or Replace Face Image</div>
+      <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="mb-3">
+            <label class="form-label" for="{{ form.image.id_for_label }}">{{ form.image.label }}</label>
+            {{ form.image }}
+            {% if form.image.help_text %}<div class="form-text">{{ form.image.help_text }}</div>{% endif %}
+          </div>
+          <div class="form-check mb-3">
+            {{ form.consent }}
+            <label class="form-check-label" for="{{ form.consent.id_for_label }}">{{ form.consent.label }}</label>
+          </div>
+          <button type="submit" class="btn btn-primary">Register Face</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card mb-3">
+      <div class="card-header">Current Status</div>
+      <div class="card-body">
+        {% if template and template.is_usable %}
+          <p><span class="bad-status badge-present">Registered</span></p>
+          {% if template.image %}<img src="{{ template.image.url }}" alt="Registered face" class="img-thumbnail" style="max-height:220px;">{% endif %}
+          <p class="text-muted-custom mt-2 mb-1" style="font-size:12px;">Consent given: {{ template.consent_date|date:"d M Y H:i" }}</p>
+          <form method="post" onsubmit="return confirm('Withdraw consent and delete your face registration?');">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="withdraw">
+            <button type="submit" class="btn btn-sm btn-outline-danger">Withdraw Consent &amp; Delete Image</button>
+          </form>
+        {% else %}
+          <p class="text-muted-custom mb-0">No active face registration. Lecturers will use the manual attendance register.</p>
+        {% endif %}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">Privacy Notice</div>
+      <div class="card-body text-muted-custom" style="font-size:13px;">
+        <p>Your face image is used only to match attendance for your registered course sessions.</p>
+        <p>You may withdraw consent at any time. Manual attendance remains available and is never disabled.</p>
+        <p>This is a basic academic verification feature, not a production-grade biometric security system.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Notifications{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Notifications</h1>
+    <p>Your recent notifications and alerts.</p>
+  </div>
+  <div class="page-actions">
+    <form method="post" action="{% url 'notifications:mark_all_read' %}">{% csrf_token %}
+      <button type="submit" class="btn btn-outline-secondary">Mark All as Read</button>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <div class="list-group list-group-flush">
+      {% for n in notifications %}
+      <div class="list-group-item px-4 py-3 {% if not n.is_read %}notif-unread{% endif %}" style="border-color:#E1E6EB;">
+        <div class="d-flex justify-content-between align-items-start gap-3">
+          <div class="d-flex gap-3">
+            <div class="pt-1">
+              {% if not n.is_read %}<span class="notif-dot"></span>{% else %}<span style="width:8px;height:8px;display:inline-block;"></span>{% endif %}
+            </div>
+            <div>
+              <div style="font-weight:600; font-size:13px; color:#172B43; margin-bottom:2px;">
+                {{ n.title }}
+                <span class="badge-status badge-secondary ms-2">{{ n.get_notification_type_display }}</span>
+              </div>
+              <div style="font-size:13px; color:#687789;">{{ n.message }}</div>
+              <div style="font-size:11px; color:#687789; margin-top:6px;">{{ n.created_at|date:"d M Y, H:i" }}</div>
+            </div>
+          </div>
+          <div class="d-flex gap-2 flex-shrink-0">
+            {% if n.link %}<a href="{{ n.link }}" class="btn btn-sm btn-outline-secondary">Open</a>{% endif %}
+            {% if not n.is_read %}
+            <a href="{% url 'notifications:mark_read' n.pk %}?next={% url 'notifications:list' %}" class="btn btn-sm btn-outline-primary">Mark read</a>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+      {% empty %}
+      <div class="empty-state"><p>No notifications yet.</p></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Session Attendance{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Session Attendance Details</h1>
+    <p>{{ session.course.code }} - {{ session.course.title }} &middot; {{ session.date|date:"d M Y" }}</p>
+  </div>
+  <div class="page-actions">
+    {% if request.user.is_lecturer and session.status != 'CANCELLED' %}
+    <a href="{% url 'attendance:record' session.id %}" class="btn btn-outline-primary">Edit / Record</a>
+    {% endif %}
+    <button type="button" class="btn btn-outline-secondary" data-print>Print</button>
+    <a href="{% url 'attendance:overview' %}" class="btn btn-outline-secondary">Back</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="stat-card"><div class="stat-label">Total Students</div><div class="stat-value" style="font-size:24px;">{{ totals.total }}</div></div></div>
+  <div class="col-md-2"><div class="stat-card"><div class="stat-label">Present</div><div class="stat-value" style="font-size:24px;color:#315C55;">{{ totals.present }}</div></div></div>
+  <div class="col-md-2"><div class="stat-card"><div class="stat-label">Late</div><div class="stat-value" style="font-size:24px;color:#A56E32;">{{ totals.late }}</div></div></div>
+  <div class="col-md-2"><div class="stat-card"><div class="stat-label">Absent</div><div class="stat-value" style="font-size:24px;color:#A94442;">{{ totals.absent }}</div></div></div>
+  <div class="col-md-3"><div class="stat-card"><div class="stat-label">Excused</div><div class="stat-value" style="font-size:24px;">{{ totals.excused }}</div></div></div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body py-3">
+    <div class="row g-3">
+      <div class="col-md-3"><div class="detail-label">Lecturer</div><div class="detail-value">{{ session.lecturer.full_name }}</div></div>
+      <div class="col-md-2"><div class="detail-label">Venue</div><div class="detail-value">{{ session.venue }}</div></div>
+      <div class="col-md-2"><div class="detail-label">Time</div><div class="detail-value">{{ session.start_time|time:"H:i" }} - {{ session.end_time|time:"H:i" }}</div></div>
+      <div class="col-md-2"><div class="detail-label">Semester</div><div class="detail-value">{{ session.semester }}</div></div>
+      <div class="col-md-3"><div class="detail-label">Submission</div><div class="detail-value">{% if submitted %}<span class="badge-status badge-present">Submitted</span>{% else %}<span class="badge-status badge-warning">Not fully submitted</span>{% endif %}</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">Attendance Register</div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead><tr><th>#</th><th>Reg. No.</th><th>Student Name</th><th>Status</th><th>Arrival</th><th>Departure</th><th>Remarks</th><th>Recorded By</th>{% if request.user.is_admin %}<th>Action</th>{% endif %}</tr></thead>
+        <tbody>
+          {% for r in records %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ r.student.registration_number }}</td>
+            <td>{{ r.student.full_name }}</td>
+            <td><span class="badge-status badge-{{ r.status|lower }}">{{ r.get_status_display }}</span></td>
+            <td>{{ r.arrival_time|time:"H:i"|default:"-" }}</td>
+            <td>{{ r.departure_time|time:"H:i"|default:"-" }}</td>
+            <td>{{ r.remarks|default:"-" }}</td>
+            <td>{{ r.recorded_by.get_full_name|default:r.recorded_by.username|default:"-" }}</td>
+            {% if request.user.is_admin %}<td><a href="{% url 'attendance:correct' r.id %}" class="btn btn-sm btn-outline-secondary">Correct</a></td>{% endif %}
+          </tr>
+          {% empty %}
+          <tr><td colspan="{% if request.user.is_admin %}9{% else %}8{% endif %}"><div class="empty-state"><p>No attendance records have been saved for this session yet.</p></div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

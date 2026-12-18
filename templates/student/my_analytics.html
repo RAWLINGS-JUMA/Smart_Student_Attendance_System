@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Attendance Analytics{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Attendance Analytics</h1>
+    <p>Visual overview of your attendance performance.</p>
+  </div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="card h-100">
+      <div class="card-header">Attendance by Course</div>
+      <div class="card-body">
+        {% if chart_labels %}
+          <canvas id="courseChart" height="140"></canvas>
+        {% else %}
+          <div class="empty-state"><p>No attendance data available yet.</p></div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card h-100">
+      <div class="card-header">Overall Summary</div>
+      <div class="card-body">
+        <div class="mb-3"><div class="detail-label">Overall Attendance</div><div class="detail-value" style="font-size:24px; color:#172B43;">{{ overall.percentage }}%</div></div>
+        <div class="mb-3"><div class="detail-label">Classification</div><div class="detail-value"><span class="badge-status {% if overall.classification == 'Satisfactory' %}badge-satisfactory{% elif overall.classification == 'Warning' %}badge-warning{% else %}badge-critical{% endif %}">{{ overall.classification }}</span></div></div>
+        <div class="mb-3"><div class="detail-label">Total Sessions</div><div class="detail-value">{{ overall.total_sessions }}</div></div>
+        <div class="mb-3"><div class="detail-label">Attended</div><div class="detail-value">{{ overall.attended }}</div></div>
+        <div class="mb-3"><div class="detail-label">Absent (Unexcused)</div><div class="detail-value">{{ overall.absent }}</div></div>
+        <div class="mb-0"><div class="detail-label">Late Arrivals</div><div class="detail-value">{{ overall.late }}</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">Semester Comparison</div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead><tr><th>Semester</th><th>Total Sessions</th><th>Attended</th><th>Absent</th><th>Rate</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for s in semester_stats %}
+          <tr>
+            <td>{{ s.semester }}</td>
+            <td>{{ s.total_sessions }}</td>
+            <td>{{ s.attended }}</td>
+            <td>{{ s.absent }}</td>
+            <td>{{ s.percentage }}%</td>
+            <td><span class="badge-status {% if s.classification == 'Satisfactory' %}badge-satisfactory{% elif s.classification == 'Warning' %}badge-warning{% else %}badge-critical{% endif %}">{{ s.classification }}</span></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6"><div class="empty-state"><p>No semester data available yet.</p></div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+{% if chart_labels %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+  (function(){
+    const labels = {{ chart_labels|safe }};
+    const values = {{ chart_values|safe }};
+    const colors = values.map(v => v >= 75 ? '#315C55' : (v >= 60 ? '#A56E32' : '#A94442'));
+    new Chart(document.getElementById('courseChart'), {
+      type: 'bar',
+      data: { labels: labels, datasets: [{ label: 'Attendance %', data: values, backgroundColor: colors, borderRadius: 4, maxBarThickness: 48 }] },
+      options: {
+        responsive: true,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: { beginAtZero: true, max: 100, ticks: { callback: v => v + '%' }, grid: { color: '#EEF1F4' } },
+          x: { grid: { display: false } }
+        }
+      }
+    });
+  })();
+</script>
+{% endif %}
+{% endblock %}

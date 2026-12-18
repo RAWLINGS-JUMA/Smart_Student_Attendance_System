@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Face Verification{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Face Verification</h1>
+    <p>Upload a student photo to verify attendance. Manual marking is always available as a fallback.</p>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'attendance:record' session.id %}" class="btn btn-outline-secondary">Open Manual Register</a>
+  </div>
+</div>
+
+<div class="card mb-3">
+  <div class="card-body py-3">
+    <div class="row g-3">
+      <div class="col-md-3"><div class="detail-label">Course</div><div class="detail-value">{{ session.course.code }} - {{ session.course.title }}</div></div>
+      <div class="col-md-2"><div class="detail-label">Date</div><div class="detail-value">{{ session.date|date:"d M Y" }}</div></div>
+      <div class="col-md-2"><div class="detail-label">Time</div><div class="detail-value">{{ session.start_time|time:"H:i" }} - {{ session.end_time|time:"H:i" }}</div></div>
+      <div class="col-md-2"><div class="detail-label">Registered faces</div><div class="detail-value">{{ registered_count }} / {{ student_count }}</div></div>
+      <div class="col-md-3"><div class="detail-label">Verification engine</div><div class="detail-value">{% if is_available %}Ready (OpenCV LBPH){% else %}<span class="text-danger">Not installed</span>{% endif %}</div></div>
+    </div>
+  </div>
+</div>
+
+{% if not is_available %}
+<div class="alert alert-warning">Install <code>opencv-contrib-python</code> to enable face matching. You can still use the manual attendance option below.</div>
+{% endif %}
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header">Verify by Face Image</div>
+      <div class="card-body">
+        {% if result %}
+          {% if result.matched %}
+          <div class="alert alert-success">
+            <strong>Match found.</strong> {{ result.student.registration_number }} - {{ result.student.full_name }}
+            (confidence score: {{ result.confidence }}). Attendance recorded as {{ result.status|lower }}.
+          </div>
+          {% else %}
+          <div class="alert alert-warning"><strong>Unsuccessful recognition.</strong> {{ result.message }}</div>
+          {% endif %}
+        {% endif %}
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="verify">
+          <div class="mb-3">
+            <label class="form-label" for="{{ verification_form.image.id_for_label }}">{{ verification_form.image.label }}</label>
+            {{ verification_form.image }}
+            {% if verification_form.image.help_text %}<div class="form-text">{{ verification_form.image.help_text }}</div>{% endif %}
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="{{ verification_form.status.id_for_label }}">{{ verification_form.status.label }}</label>
+            {{ verification_form.status }}
+          </div>
+          <button type="submit" class="btn btn-primary">Verify &amp; Record Attendance</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header">Manual Attendance Alternative</div>
+      <div class="card-body">
+        <p class="text-muted-custom" style="font-size:13px;">Use this when recognition fails, no face is registered, or camera/image upload is unavailable.</p>
+        <form method="post">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="manual">
+          <div class="mb-3">
+            <label class="form-label" for="{{ manual_form.student.id_for_label }}">{{ manual_form.student.label }}</label>
+            {{ manual_form.student }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="{{ manual_form.status.id_for_label }}">{{ manual_form.status.label }}</label>
+            {{ manual_form.status }}
+          </div>
+          <div class="mb-3">
+            <label class="form-label" for="{{ manual_form.remarks.id_for_label }}">{{ manual_form.remarks.label }}</label>
+            {{ manual_form.remarks }}
+          </div>
+          <button type="submit" class="btn btn-outline-primary">Mark Manually</button>
+        </form>
+        <p class="form-text mt-3">Records saved here are drafts until the session register is submitted.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

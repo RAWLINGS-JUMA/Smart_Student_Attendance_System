@@ -1,0 +1,97 @@
+﻿{% extends "base.html" %}
+{% block title %}User Management{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>User Management</h1>
+    <p>Manage system user accounts and roles.</p>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'accounts:user_create' %}" class="btn btn-primary">Add User</a>
+  </div>
+</div>
+
+<div class="filter-bar">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label">Search</label>
+      <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Search by name, username, or email">
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Role</label>
+      <select name="role" class="form-select">
+        <option value="">All roles</option>
+        {% for val,label in roles %}
+          <option value="{{ val }}" {% if role_filter == val %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-outline-primary">Filter</button>
+      <a href="{% url 'accounts:user_list' %}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Last Login</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td style="font-weight:500;">{{ u.get_full_name|default:"-" }}</td>
+            <td>{{ u.username }}</td>
+            <td>{{ u.email|default:"-" }}</td>
+            <td><span class="badge-status badge-scheduled">{{ u.get_role_display }}</span></td>
+            <td>
+              {% if u.is_active_account %}
+                <span class="badge-status badge-present">Active</span>
+              {% else %}
+                <span class="badge-status badge-absent">Inactive</span>
+              {% endif %}
+            </td>
+            <td>{{ u.last_login|date:"d M Y, H:i"|default:"Never" }}</td>
+            <td>
+              <div class="table-actions">
+                <a href="{% url 'accounts:user_update' u.pk %}" class="btn btn-sm btn-outline-primary">Edit</a>
+                {% if u != request.user %}
+                <form method="post" action="{% url 'accounts:user_toggle' u.pk %}" data-confirm="Are you sure you want to change this user's account status?">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-outline-secondary">{% if u.is_active_account %}Deactivate{% else %}Activate{% endif %}</button>
+                </form>
+                {% endif %}
+              </div>
+            </td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="7"><div class="empty-state"><p>No users found.</p></div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  {% if is_paginated %}
+  <div class="card-footer">
+    <nav>
+      <ul class="pagination pagination-sm mb-0">
+        {% if page_obj.has_previous %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.previous_page_number }}&q={{ q }}&role={{ role_filter }}">Previous</a></li>{% endif %}
+        <li class="page-item disabled"><span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span></li>
+        {% if page_obj.has_next %}<li class="page-item"><a class="page-link" href="?page={{ page_obj.next_page_number }}&q={{ q }}&role={{ role_filter }}">Next</a></li>{% endif %}
+      </ul>
+    </nav>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

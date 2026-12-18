@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Course Report{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Course Attendance Report</h1>
+    <p>{{ course.code }} - {{ course.title }}</p>
+  </div>
+  <div class="page-actions no-print">
+    <a href="{% url 'reports:export_course_pdf' course.id %}?semester={{ semester_filter }}" class="btn btn-outline-primary">Export PDF</a>
+    <button type="button" class="btn btn-outline-secondary" data-print>Print</button>
+  </div>
+</div>
+
+<div class="filter-bar no-print">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-5">
+      <label class="form-label">Semester</label>
+      <select name="semester" class="form-select">
+        <option value="">All semesters</option>
+        {% for s in semesters %}<option value="{{ s.id }}" {% if semester_filter == s.id|stringformat:"s" %}selected{% endif %}>{{ s }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+      <button type="submit" class="btn btn-outline-primary">Filter</button>
+      <a href="{% url 'reports:course_report' course.id %}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="stat-card"><div class="stat-label">Registered Students</div><div class="stat-value" style="font-size:24px;">{{ stats.total_students }}</div></div></div>
+  <div class="col-md-4"><div class="stat-card"><div class="stat-label">Average Attendance</div><div class="stat-value" style="font-size:24px;">{{ stats.average_percentage }}%</div></div></div>
+  <div class="col-md-4"><div class="stat-card"><div class="stat-label">Class Sessions</div><div class="stat-value" style="font-size:24px;">{{ sessions|length }}</div></div></div>
+</div>
+
+<div class="card mb-4">
+  <div class="card-header">Student Attendance Summary</div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead><tr><th>Reg. No.</th><th>Student Name</th><th>Sessions</th><th>Attended</th><th>Absent</th><th>Late</th><th>Rate</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for r in stats.students %}
+          <tr>
+            <td>{{ r.student.registration_number }}</td>
+            <td>{{ r.student.full_name }}</td>
+            <td>{{ r.total_sessions }}</td>
+            <td>{{ r.attended }}</td>
+            <td>{{ r.absent }}</td>
+            <td>{{ r.late }}</td>
+            <td>{{ r.percentage }}%</td>
+            <td><span class="badge-status {% if r.classification == 'Satisfactory' %}badge-satisfactory{% elif r.classification == 'Warning' %}badge-warning{% else %}badge-critical{% endif %}">{{ r.classification }}</span></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="8"><div class="empty-state"><p>No student registrations found for this course.</p></div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">Session History</div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead><tr><th>Date</th><th>Time</th><th>Venue</th><th>Lecturer</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for s in sessions %}
+          <tr>
+            <td>{{ s.date|date:"d M Y" }}</td>
+            <td>{{ s.start_time|time:"H:i" }} - {{ s.end_time|time:"H:i" }}</td>
+            <td>{{ s.venue }}</td>
+            <td>{{ s.lecturer.full_name }}</td>
+            <td><span class="badge-status badge-{{ s.status|lower }}">{{ s.get_status_display }}</span></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5"><div class="empty-state"><p>No sessions found for this course.</p></div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

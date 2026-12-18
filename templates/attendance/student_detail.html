@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Student Attendance{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{{ student.full_name }}</h1>
+    <p>{{ student.registration_number }} &middot; {{ student.department.name }}</p>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'reports:student_report' student.id %}" class="btn btn-outline-primary">Full Report</a>
+  </div>
+</div>
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="stat-card"><div class="stat-label">Overall Attendance</div><div class="stat-value" style="font-size:24px;">{{ overall.percentage }}%</div><div class="stat-meta">{{ overall.classification }}</div></div></div>
+  <div class="col-md-3"><div class="stat-card"><div class="stat-label">Attended</div><div class="stat-value" style="font-size:24px;color:#315C55;">{{ overall.attended }}</div></div></div>
+  <div class="col-md-3"><div class="stat-card"><div class="stat-label">Absent</div><div class="stat-value" style="font-size:24px;color:#A94442;">{{ overall.absent }}</div></div></div>
+  <div class="col-md-3"><div class="stat-card"><div class="stat-label">Late</div><div class="stat-value" style="font-size:24px;color:#A56E32;">{{ overall.late }}</div></div></div>
+</div>
+<div class="card">
+  <div class="card-header">Attendance Records</div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead><tr><th>Date</th><th>Course</th><th>Status</th><th>Arrival</th><th>Remarks</th></tr></thead>
+        <tbody>
+          {% for r in records %}
+          <tr>
+            <td>{{ r.class_session.date|date:"d M Y" }}</td>
+            <td>{{ r.class_session.course.code }}</td>
+            <td><span class="badge-status badge-{{ r.status|lower }}">{{ r.get_status_display }}</span></td>
+            <td>{{ r.arrival_time|time:"H:i"|default:"-" }}</td>
+            <td>{{ r.remarks|default:"-" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="5"><div class="empty-state"><p>No attendance records found.</p></div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

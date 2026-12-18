@@ -1,0 +1,112 @@
+﻿{% extends "base.html" %}
+{% block title %}Reports & Analytics{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Reports &amp; Analytics</h1>
+    <p>{% if request.user.is_student %}Download your attendance reports and records.{% else %}Generate attendance reports and export data.{% endif %}</p>
+  </div>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-6 col-xl-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-start gap-3">
+          <div class="stat-icon"><i data-lucide="file-bar-chart-2"></i></div>
+          <div>
+            <h2 class="h6 mb-1" style="color:#172B43;">{% if request.user.is_student %}My Attendance Reports{% else %}Attendance Report{% endif %}</h2>
+            <p class="text-muted-custom mb-3" style="font-size:13px;">
+              {% if request.user.is_student %}
+                View and download your daily, weekly, monthly, or custom-date attendance records (PDF, Excel, CSV).
+              {% else %}
+                Filter attendance records by date, course, department, programme, and status. Export to PDF, Excel, or CSV.
+              {% endif %}
+            </p>
+            <a href="{% url 'reports:attendance_report' %}" class="btn btn-sm btn-primary">Open Report</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6 col-xl-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-start gap-3">
+          <div class="stat-icon"><i data-lucide="users"></i></div>
+          <div>
+            <h2 class="h6 mb-1" style="color:#172B43;">{% if request.user.is_student %}My Attendance Summary{% else %}Student Attendance Report{% endif %}</h2>
+            <p class="text-muted-custom mb-3" style="font-size:13px;">
+              {% if request.user.is_student %}
+                View your individual attendance summary across all registered courses and download a PDF report.
+              {% else %}
+                View an individual student's attendance across courses, with percentages and classification. Export as PDF.
+              {% endif %}
+            </p>
+            {% if request.user.is_student and student_profile %}
+              <a href="{% url 'reports:student_report' student_profile.id %}" class="btn btn-sm btn-outline-primary">Open My Report</a>
+            {% else %}
+              <div style="font-size:12px; color:#687789;">Open from a student profile or attendance record.</div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6 col-xl-4">
+    <div class="card h-100">
+      <div class="card-body">
+        <div class="d-flex align-items-start gap-3">
+          <div class="stat-icon"><i data-lucide="book-open"></i></div>
+          <div>
+            <h2 class="h6 mb-1" style="color:#172B43;">Course Attendance Report</h2>
+            <p class="text-muted-custom mb-3" style="font-size:13px;">
+              {% if request.user.is_student %}
+                View and download your attendance report for a specific registered course.
+              {% else %}
+                Review attendance performance for a course, including per-student rates and session history. Export as PDF.
+              {% endif %}
+            </p>
+            <div style="font-size:12px; color:#687789;">Select a course below to open the report.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card mt-4">
+  <div class="card-header">Quick Report Access</div>
+  <div class="card-body">
+    <p class="text-muted-custom mb-3" style="font-size:13px;">Select a course to open its attendance report.</p>
+    <div class="row g-2 align-items-end">
+      <div class="col-md-6">
+        <label class="form-label">Course</label>
+        <select class="form-select" id="courseSelect">
+          <option value="">Select a course...</option>
+          {% for c in courses %}
+            <option value="{{ c.id }}">{{ c.code }} - {{ c.title }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-md-3">
+        <button type="button" class="btn btn-outline-primary" id="openCourseReport">Open Course Report</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var btn = document.getElementById('openCourseReport');
+    var sel = document.getElementById('courseSelect');
+    if (btn && sel) {
+      btn.addEventListener('click', function() {
+        if (sel.value) { window.location.href = '/reports/course/' + sel.value + '/'; }
+      });
+    }
+  });
+</script>
+{% endblock %}

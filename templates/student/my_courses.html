@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}My Courses{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>My Courses</h1>
+    <p>Courses you are registered for and your attendance per course.</p>
+  </div>
+</div>
+<div class="card">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead><tr><th>Course</th><th>Semester</th><th>Sessions</th><th>Attended</th><th>Absent</th><th>Late</th><th>Rate</th><th>Status</th></tr></thead>
+        <tbody>
+          {% for c in course_rows %}
+          <tr>
+            <td style="font-weight:500;">{{ c.course.code }}<div class="text-muted-custom" style="font-size:12px;">{{ c.course.title }}</div></td>
+            <td>{{ c.semester }}</td>
+            <td>{{ c.total_sessions }}</td>
+            <td>{{ c.attended }}</td>
+            <td>{{ c.absent }}</td>
+            <td>{{ c.late }}</td>
+            <td>{{ c.percentage }}%</td>
+            <td><span class="badge-status {% if c.classification == 'Satisfactory' %}badge-satisfactory{% elif c.classification == 'Warning' %}badge-warning{% else %}badge-critical{% endif %}">{{ c.classification }}</span></td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="8"><div class="empty-state"><p>You are not registered for any courses yet.</p></div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Student Dashboard</h1>
+    <p>Welcome, {{ student.full_name }}. Track your attendance here.</p>
+  </div>
+  <div class="page-actions">
+    <a href="{% url 'students:my_attendance' %}" class="btn btn-outline-primary">View Attendance</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card"><div class="d-flex justify-content-between align-items-start"><div>
+      <div class="stat-label">Overall Attendance</div>
+      <div class="stat-value">{{ overall.percentage }}%</div>
+      <div class="stat-meta"><span class="badge-status {% if overall.classification == 'Satisfactory' %}badge-satisfactory{% elif overall.classification == 'Warning' %}badge-warning{% else %}badge-critical{% endif %}">{{ overall.classification }}</span></div>
+    </div><div class="stat-icon green"><i data-lucide="check-circle"></i></div></div></div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card"><div class="d-flex justify-content-between align-items-start"><div>
+      <div class="stat-label">Classes Attended</div>
+      <div class="stat-value">{{ overall.attended }}</div>
+      <div class="stat-meta">Out of {{ overall.total_sessions }} sessions</div>
+    </div><div class="stat-icon"><i data-lucide="calendar-check"></i></div></div></div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card"><div class="d-flex justify-content-between align-items-start"><div>
+      <div class="stat-label">Classes Missed</div>
+      <div class="stat-value" style="color:#A94442;">{{ overall.absent }}</div>
+      <div class="stat-meta">Unexcused absences</div>
+    </div><div class="stat-icon red"><i data-lucide="x-circle"></i></div></div></div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="stat-card"><div class="d-flex justify-content-between align-items-start"><div>
+      <div class="stat-label">Registered Courses</div>
+      <div class="stat-value">{{ registrations|length }}</div>
+      <div class="stat-meta">Current registrations</div>
+    </div><div class="stat-icon"><i data-lucide="book-open"></i></div></div></div>
+  </div>
+</div>
+
+{% if warnings %}
+<div class="alert alert-warning mb-4">
+  <strong>Attendance warning:</strong> You have {{ warnings|length }} course(s) with attendance below the satisfactory threshold. Review the course details below.
+</div>
+{% endif %}
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card">
+      <div class="card-header"><span>Course Attendance</span><a href="{% url 'students:my_courses' %}" style="font-size:12px;">View all courses</a></div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table mb-0">
+            <thead><tr><th>Course</th><th>Sessions</th><th>Attended</th><th>Rate</th><th>Status</th></tr></thead>
+            <tbody>
+              {% for c in overall.courses %}
+              <tr>
+                <td style="font-weight:500;">{{ c.course.code }}<div class="text-muted-custom" style="font-size:12px;">{{ c.course.title }}</div></td>
+                <td>{{ c.total_sessions }}</td>
+                <td>{{ c.attended }}</td>
+                <td>{{ c.percentage }}%</td>
+                <td><span class="badge-status {% if c.classification == 'Satisfactory' %}badge-satisfactory{% elif c.classification == 'Warning' %}badge-warning{% else %}badge-critical{% endif %}">{{ c.classification }}</span></td>
+              </tr>
+              {% empty %}
+              <tr><td colspan="5"><div class="empty-state"><p>No course attendance data available yet.</p></div></td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card">
+      <div class="card-header"><span>Recent Attendance</span><a href="{% url 'students:my_attendance' %}" style="font-size:12px;">View all</a></div>
+      <div class="card-body p-0">
+        <div class="list-group list-group-flush">
+          {% for r in recent_attendance %}
+          <div class="list-group-item px-3 py-3" style="border-color:#E1E6EB;">
+            <div class="d-flex justify-content-between gap-2">
+              <div>
+                <div style="font-size:13px; font-weight:500;">{{ r.class_session.course.code }}</div>
+                <div class="text-muted-custom" style="font-size:12px;">{{ r.class_session.date|date:"d M Y" }}</div>
+              </div>
+              <span class="badge-status badge-{{ r.status|lower }}">{{ r.get_status_display }}</span>
+            </div>
+          </div>
+          {% empty %}
+          <div class="empty-state"><p>No attendance records yet.</p></div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

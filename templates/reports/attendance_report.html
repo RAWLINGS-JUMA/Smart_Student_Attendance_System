@@ -1,0 +1,107 @@
+﻿{% extends "base.html" %}
+{% block title %}Attendance Report{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>{% if is_student_view %}My Attendance Report{% else %}Attendance Report{% endif %}</h1>
+    <p>{% if is_student_view %}Filter and download your attendance records (daily, weekly, monthly, or custom range).{% else %}Filter and review attendance records across the system.{% endif %}</p>
+  </div>
+  <div class="page-actions no-print">
+    <a href="{% url 'reports:export_attendance_pdf' %}?{{ request.GET.urlencode }}" class="btn btn-outline-primary">Export PDF</a>
+    <a href="{% url 'reports:export_attendance_excel' %}?{{ request.GET.urlencode }}" class="btn btn-outline-primary">Export Excel</a>
+    <a href="{% url 'reports:export_attendance_csv' %}?{{ request.GET.urlencode }}" class="btn btn-outline-secondary">Export CSV</a>
+    <button type="button" class="btn btn-outline-secondary" data-print>Print</button>
+  </div>
+</div>
+
+<div class="filter-bar no-print">
+  <form method="get" class="row g-2 align-items-end">
+    <div class="col-md-2">
+      <label class="form-label">Report Period</label>
+      <select name="period" class="form-select">
+        <option value="">Custom / All</option>
+        <option value="daily" {% if filters.period == 'daily' %}selected{% endif %}>Daily (Today)</option>
+        <option value="weekly" {% if filters.period == 'weekly' %}selected{% endif %}>Weekly (Last 7 days)</option>
+        <option value="monthly" {% if filters.period == 'monthly' %}selected{% endif %}>Monthly (This month)</option>
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">From</label>
+      <input type="date" name="date_from" value="{{ filters.date_from }}" class="form-control">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">To</label>
+      <input type="date" name="date_to" value="{{ filters.date_to }}" class="form-control">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label">Course</label>
+      <select name="course" class="form-select">
+        <option value="">All courses</option>
+        {% for c in courses %}<option value="{{ c.id }}" {% if filters.course == c.id|stringformat:"s" %}selected{% endif %}>{{ c.code }}</option>{% endfor %}
+      </select>
+    </div>
+    {% if not is_student_view %}
+    <div class="col-md-2">
+      <label class="form-label">Department</label>
+      <select name="department" class="form-select">
+        <option value="">All departments</option>
+        {% for d in departments %}<option value="{{ d.id }}" {% if filters.department == d.id|stringformat:"s" %}selected{% endif %}>{{ d.code }}</option>{% endfor %}
+      </select>
+    </div>
+    {% endif %}
+    <div class="col-md-2">
+      <label class="form-label">Status</label>
+      <select name="status" class="form-select">
+        <option value="">All statuses</option>
+        {% for val,label in statuses %}<option value="{{ val }}" {% if filters.status == val %}selected{% endif %}>{{ label }}</option>{% endfor %}
+      </select>
+    </div>
+    {% if not is_student_view %}
+    <div class="col-md-2">
+      <label class="form-label">Search</label>
+      <input type="text" name="q" value="{{ filters.q }}" class="form-control" placeholder="Student or course">
+    </div>
+    {% endif %}
+    <div class="col-12 d-flex gap-2 mt-2">
+      <button type="submit" class="btn btn-outline-primary">Apply Filters</button>
+      <a href="{% url 'reports:attendance_report' %}" class="btn btn-outline-secondary">Reset</a>
+    </div>
+  </form>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-2"><div class="stat-card"><div class="stat-label">Total Records</div><div class="stat-value" style="font-size:22px;">{{ summary.total }}</div></div></div>
+  <div class="col-md-2"><div class="stat-card"><div class="stat-label">Present</div><div class="stat-value" style="font-size:22px;color:#315C55;">{{ summary.present }}</div></div></div>
+  <div class="col-md-2"><div class="stat-card"><div class="stat-label">Absent</div><div class="stat-value" style="font-size:22px;color:#A94442;">{{ summary.absent }}</div></div></div>
+  <div class="col-md-2"><div class="stat-card"><div class="stat-label">Late</div><div class="stat-value" style="font-size:22px;color:#A56E32;">{{ summary.late }}</div></div></div>
+  <div class="col-md-2"><div class="stat-card"><div class="stat-label">Excused</div><div class="stat-value" style="font-size:22px;">{{ summary.excused }}</div></div></div>
+  <div class="col-md-2"><div class="stat-card"><div class="stat-label">Attendance Rate</div><div class="stat-value" style="font-size:22px;">{{ summary.rate }}%</div></div></div>
+</div>
+
+<div class="card">
+  <div class="card-header">Attendance Records</div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table mb-0">
+        <thead><tr><th>Date</th><th>Course</th><th>Reg. No.</th><th>Student Name</th><th>Department</th><th>Status</th><th>Arrival</th><th>Departure</th></tr></thead>
+        <tbody>
+          {% for r in records %}
+          <tr>
+            <td>{{ r.class_session.date|date:"d M Y" }}</td>
+            <td>{{ r.class_session.course.code }}</td>
+            <td>{{ r.student.registration_number }}</td>
+            <td>{{ r.student.full_name }}</td>
+            <td>{{ r.student.department.code }}</td>
+            <td><span class="badge-status badge-{{ r.status|lower }}">{{ r.get_status_display }}</span></td>
+            <td>{{ r.arrival_time|time:"H:i"|default:"-" }}</td>
+            <td>{{ r.departure_time|time:"H:i"|default:"-" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="8"><div class="empty-state"><p>No attendance records match the selected filters.</p></div></td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}
