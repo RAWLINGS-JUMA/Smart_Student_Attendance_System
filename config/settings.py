@@ -60,8 +60,21 @@ TEMPLATES = [
 WSGI_APPLICATION = 'config.wsgi.application'
 ASGI_APPLICATION = 'config.asgi.application'
 
-DB_ENGINE = os.getenv('DB_ENGINE', 'django.db.backends.sqlite3')
-DB_NAME = os.getenv('DB_NAME', str(BASE_DIR / 'db.sqlite3'))
+DB_ENGINE = os.getenv('DB_ENGINE', 'django.db.backends.mysql')
+DB_NAME = os.getenv('DB_NAME', 'smart_attendance_db')
+
+# XAMPP MariaDB 10.4 compatibility (Django 5.1 expects MariaDB 10.5+).
+# Safe for MySQL/MariaDB 10.5+ too; it only relaxes the version gate.
+if DB_ENGINE == 'django.db.backends.mysql':
+    try:
+        from django.db.backends.mysql import features as _mysql_features
+        _mysql_features.DatabaseFeatures.minimum_database_version = property(
+            lambda self: (10, 4) if self.connection.mysql_is_mariadb else (8, 0)
+        )
+        _mysql_features.DatabaseFeatures.can_return_columns_from_insert = property(lambda self: False)
+        _mysql_features.DatabaseFeatures.can_return_rows_from_bulk_insert = property(lambda self: False)
+    except Exception:
+        pass
 
 if DB_ENGINE == 'django.db.backends.sqlite3':
     DATABASES = {
