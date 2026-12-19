@@ -28,6 +28,12 @@
         {% endif %}
         <h2 class="h5 mb-1" style="color:#172B43;">{{ request.user.get_full_name|default:request.user.username }}</h2>
         <p class="text-muted-custom mb-2">{{ request.user.get_role_display }}</p>
+        {% if student %}
+        <div class="mb-2">
+          <div class="detail-label">Registration Number</div>
+          <div class="detail-value fw-semibold">{{ student.registration_number }}</div>
+        </div>
+        {% endif %}
         <span class="badge-status {% if request.user.is_active_account %}badge-present{% else %}badge-absent{% endif %}">
           {% if request.user.is_active_account %}Active{% else %}Inactive{% endif %}
         </span>

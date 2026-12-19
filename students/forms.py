@@ -18,13 +18,22 @@ class StudentForm(forms.ModelForm):
         model = Student
         fields = ['registration_number', 'department', 'programme', 'year_of_study', 'phone_number', 'photo', 'is_active']
         widgets = {
-            'registration_number': forms.TextInput(attrs={'class': 'form-control'}),
+            'registration_number': forms.TextInput(attrs={
+                'class': 'form-control',
+                'placeholder': 'e.g. REG/2026/001',
+            }),
             'department': forms.Select(attrs={'class': 'form-select'}),
             'programme': forms.Select(attrs={'class': 'form-select'}),
             'year_of_study': forms.Select(attrs={'class': 'form-select'}),
             'phone_number': forms.TextInput(attrs={'class': 'form-control'}),
             'photo': forms.ClearableFileInput(attrs={'class': 'form-control'}),
             'is_active': forms.CheckboxInput(attrs={'class': 'form-check-input'}),
+        }
+        labels = {
+            'registration_number': 'Registration Number',
+        }
+        help_texts = {
+            'registration_number': 'Enter the student\'s official registration number (required).',
         }
 
     def __init__(self, *args, **kwargs):
@@ -37,6 +46,12 @@ class StudentForm(forms.ModelForm):
             self.fields['password'].required = False
         else:
             self.fields['password'].required = True
+        self.fields['registration_number'].required = True
+        self.order_fields([
+            'registration_number', 'first_name', 'last_name', 'email',
+            'username', 'password', 'department', 'programme',
+            'year_of_study', 'phone_number', 'photo', 'is_active',
+        ])
 
     def clean_username(self):
         username = self.cleaned_data['username']
@@ -48,7 +63,9 @@ class StudentForm(forms.ModelForm):
         return username
 
     def clean_registration_number(self):
-        reg = self.cleaned_data['registration_number']
+        reg = self.cleaned_data['registration_number'].strip()
+        if not reg:
+            raise forms.ValidationError('Registration number is required.')
         qs = Student.objects.filter(registration_number=reg)
         if self.instance and self.instance.pk:
             qs = qs.exclude(pk=self.instance.pk)

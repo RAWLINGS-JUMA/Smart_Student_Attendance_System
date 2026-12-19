@@ -126,7 +126,16 @@ def _lecturer_dashboard(request):
         lecturer = request.user.lecturer_profile
     except Lecturer.DoesNotExist:
         messages.error(request, 'Your lecturer profile is not set up. Contact the administrator.')
-        return render(request, 'lecturer/dashboard.html', {'page_title': 'Lecturer Dashboard'})
+        return render(request, 'lecturer/dashboard.html', {
+            'page_title': 'Lecturer Dashboard',
+            'page_subtitle': 'Your lecturer profile is not set up yet.',
+            'assignments': [],
+            'todays_sessions': [],
+            'upcoming_sessions': [],
+            'pending_sessions': [],
+            'recent_attendance': [],
+            'course_stats': [],
+        })
 
     today = timezone.localdate()
     assignments = CourseAssignment.objects.filter(lecturer=lecturer).select_related('course', 'semester', 'academic_year')

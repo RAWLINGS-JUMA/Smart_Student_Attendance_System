@@ -515,8 +515,12 @@ def session_cancel(request, pk):
 @role_required('LECTURER')
 def my_courses(request):
     from lecturers.models import Lecturer
-    lecturer = get_object_or_404(Lecturer, user=request.user)
-    assignments = CourseAssignment.objects.filter(lecturer=lecturer).select_related('course__department', 'semester', 'academic_year')
+    lecturer = Lecturer.objects.filter(user=request.user).first()
+    if not lecturer:
+        messages.error(request, 'Your lecturer profile is not set up. Contact the administrator.')
+        assignments = CourseAssignment.objects.none()
+    else:
+        assignments = CourseAssignment.objects.filter(lecturer=lecturer).select_related('course__department', 'semester', 'academic_year')
     return render(request, 'lecturer/my_courses.html', {
         'assignments': assignments, 'page_title': 'My Courses', 'page_subtitle': 'Courses assigned to you.'
     })
@@ -525,8 +529,12 @@ def my_courses(request):
 @role_required('LECTURER')
 def my_timetable(request):
     from lecturers.models import Lecturer
-    lecturer = get_object_or_404(Lecturer, user=request.user)
-    sessions = ClassSession.objects.filter(lecturer=lecturer).select_related('course', 'semester', 'academic_year').order_by('-date', 'start_time')
+    lecturer = Lecturer.objects.filter(user=request.user).first()
+    if not lecturer:
+        messages.error(request, 'Your lecturer profile is not set up. Contact the administrator.')
+        sessions = ClassSession.objects.none()
+    else:
+        sessions = ClassSession.objects.filter(lecturer=lecturer).select_related('course', 'semester', 'academic_year').order_by('-date', 'start_time')
     status = request.GET.get('status', '')
     if status:
         sessions = sessions.filter(status=status)

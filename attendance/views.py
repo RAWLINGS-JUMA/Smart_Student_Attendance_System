@@ -59,10 +59,14 @@ def attendance_overview(request):
 @role_required('LECTURER')
 def select_session(request):
     from lecturers.models import Lecturer
-    lecturer = get_object_or_404(Lecturer, user=request.user)
-    sessions = ClassSession.objects.filter(lecturer=lecturer).exclude(
-        status=ClassSession.Status.CANCELLED
-    ).select_related('course', 'semester', 'academic_year').order_by('-date', '-start_time')
+    lecturer = Lecturer.objects.filter(user=request.user).first()
+    if not lecturer:
+        messages.error(request, 'Your lecturer profile is not set up. Contact the administrator.')
+        sessions = ClassSession.objects.none()
+    else:
+        sessions = ClassSession.objects.filter(lecturer=lecturer).exclude(
+            status=ClassSession.Status.CANCELLED
+        ).select_related('course', 'semester', 'academic_year').order_by('-date', '-start_time')
     q = request.GET.get('q', '').strip()
     if q:
         sessions = sessions.filter(Q(course__code__icontains=q) | Q(course__title__icontains=q))
@@ -77,7 +81,10 @@ def select_session(request):
 @role_required('LECTURER')
 def record_attendance(request, session_id):
     from lecturers.models import Lecturer
-    lecturer = get_object_or_404(Lecturer, user=request.user)
+    lecturer = Lecturer.objects.filter(user=request.user).first()
+    if not lecturer:
+        messages.error(request, 'Your lecturer profile is not set up. Contact the administrator.')
+        return redirect('attendance:select_session')
     session = get_object_or_404(
         ClassSession.objects.select_related('course', 'semester', 'academic_year'),
         pk=session_id, lecturer=lecturer
